@@ -20,12 +20,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import dagger.hilt.android.AndroidEntryPoint
+import upca.example.mynews.models.Article
 import upca.example.mynews.ui.components.MyBottomBar
 import upca.example.mynews.ui.components.MyTopBar
+import upca.example.mynews.ui.favorites.FavoritesView
 import upca.example.mynews.ui.home.ArticlesView
 import upca.example.mynews.ui.home.articledetail.ArticleDetailView
 import upca.example.mynews.ui.theme.MyNewsTheme
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,6 +40,7 @@ class MainActivity : ComponentActivity() {
             var title by remember { mutableStateOf( "My News")}
             var isBaseScreen by remember { mutableStateOf( true)}
             var action by remember { mutableStateOf<@Composable () -> Unit>( {} )}
+            var articleOnScreen by remember { mutableStateOf<Article?>(null) }
             MyNewsTheme {
                 Scaffold(modifier = Modifier.fillMaxSize(),
                     topBar = {
@@ -63,7 +68,7 @@ class MainActivity : ComponentActivity() {
                             action = {}
                             ArticlesView(
                                 navController = navController,
-                                category = "home"
+                                category = "home",
                             )
                         }
                         composable(Screen.Business.route){
@@ -93,7 +98,14 @@ class MainActivity : ComponentActivity() {
                                 category = "health"
                             )
                         }
-
+                        composable(Screen.Favorites.route){
+                            title = "Favorites"
+                            isBaseScreen = true
+                            action = {}
+                            FavoritesView(
+                                navController = navController
+                            )
+                        }
                         composable(Screen.ArticleDetail.route){ navBackStackEntry ->
                             title = navBackStackEntry.arguments?.getString("title")?:""
                             isBaseScreen = false
@@ -131,5 +143,6 @@ sealed class Screen(val route : String){
     object Business : Screen("business")
     object Health : Screen("health")
     object Sports : Screen("sports")
+    object Favorites : Screen("favorites")
     object ArticleDetail : Screen("article_detail/{title}/{url}")
 }

@@ -52,6 +52,11 @@ fun MyBottomBar(
             label = "Health",
             route = Screen.Health.route
         ),
+        BottomBarItem(
+            icon = R.drawable.baseline_favorite_24,
+            label = "Favorites",
+            route = Screen.Favorites.route
+        ),
     )
 
     BottomAppBar() {
@@ -76,10 +81,8 @@ fun MyBottomBar(
                 )
 
             }
-
         }
     }
-
 }
 
 @Preview(showBackground = true)

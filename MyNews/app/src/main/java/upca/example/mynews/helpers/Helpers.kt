@@ -1,5 +1,6 @@
 package upca.example.mynews.helpers
 
+import androidx.room3.ColumnTypeConverter
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
@@ -24,3 +25,15 @@ fun Date.toShortDateTime() : String {
     return formatter.format(this)
 }
 
+
+object Converters {
+    @ColumnTypeConverter
+    fun fromTimestamp(value: Long?): Date? {
+        return value?.let { Date(it) }
+    }
+
+    @ColumnTypeConverter
+    fun dateToTimestamp(date: Date?): Long? {
+        return date?.time
+    }
+}

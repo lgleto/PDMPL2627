@@ -1,13 +1,21 @@
 package upca.example.shoppinglist.ui.home.kart
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import upca.example.shoppinglist.models.Kart
 import upca.example.shoppinglist.models.Product
+import upca.example.shoppinglist.repositories.KartRepository
+import upca.example.shoppinglist.repositories.ProductRepository
+import upca.example.shoppinglist.repositories.ResultWrapper
+import javax.inject.Inject
 
 
 data class KartViewState (
@@ -16,8 +24,11 @@ data class KartViewState (
     var error : String? = null,
     var isLoading : Boolean = false
     )
-
-class KartViewModel : ViewModel() {
+@HiltViewModel
+class KartViewModel @Inject constructor(
+    val productRepository: ProductRepository,
+    val kartRepository: KartRepository
+): ViewModel() {
 
     private val _uiState = MutableStateFlow(KartViewState())
     val uiState: StateFlow<KartViewState> = _uiState.asStateFlow()
@@ -26,51 +37,53 @@ class KartViewModel : ViewModel() {
 
     fun fetchKart (kartId:String) {
          this.kartId = kartId
-        _uiState.value = _uiState.value.copy(
-            isLoading = true,
-            error =  null)
-        val db = Firebase.firestore
+        kartRepository.fetch(kartId).onEach { resultWrapperKart ->
 
-        db.collection("karts")
-            .document(kartId)
-            .addSnapshotListener { value, e ->
-                if (e != null) {
+            when(resultWrapperKart){
+                is ResultWrapper.Error -> {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        error = resultWrapperKart.message)
+                }
+                is ResultWrapper.Loading -> {
                     _uiState.value = _uiState.value.copy(
                         isLoading = true,
-                        error =  e.localizedMessage)
-                    return@addSnapshotListener
+                    )
                 }
-
-                val kart = value?.toObject(Kart::class.java)
-                _uiState.value = _uiState.value.copy(
-                    kart = kart,
-                    isLoading = false,
-                    error =  null)
-
-
-            }
-        db.collection("karts")
-            .document(kartId)
-            .collection("products")
-            .addSnapshotListener { value, e ->
-                if (e != null) {
+                is ResultWrapper.Success -> {
                     _uiState.value = _uiState.value.copy(
-                        isLoading = true,
-                        error =  e.localizedMessage)
-                    return@addSnapshotListener
+                        kart = resultWrapperKart.data,
+                        isLoading = false,
+                        error = null,
+                    )
+                }
+            }
+
+            productRepository.fetch(kartId).onEach { resultWrapper ->
+                when(resultWrapper){
+                    is ResultWrapper.Error -> {
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            error = resultWrapper.message)
+                    }
+                    is ResultWrapper.Loading -> {
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = true,
+                        )
+                    }
+                    is ResultWrapper.Success -> {
+                        _uiState.value = _uiState.value.copy(
+                            products = resultWrapper.data?:emptyList(),
+                            isLoading = false,
+                            error = null,
+                        )
+                    }
                 }
 
-                val products = ArrayList<Product>()
-                for (doc in value!!) {
-                    val product = doc.toObject(Product::class.java)
-                    product.id = doc.id
-                    products.add(product)
-                }
-                _uiState.value = _uiState.value.copy(
-                    products = products,
-                    isLoading = false,
-                    error =  null)
-            }
+            }.launchIn(viewModelScope)
+
+
+        }.launchIn(viewModelScope)
     }
 
     fun updateProduct(productId: String, checked: Boolean){
