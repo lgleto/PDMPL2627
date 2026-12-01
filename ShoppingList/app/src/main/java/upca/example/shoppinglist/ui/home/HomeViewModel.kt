@@ -34,29 +34,27 @@ class HomeViewModel@Inject constructor(
     val uiState : StateFlow<HomeViewState> = _uiState.asStateFlow()
 
     fun fetchKarts() {
-        kartRepository.fetch().onEach { resultWrapper ->
-            when(resultWrapper){
-                is ResultWrapper.Error -> {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = resultWrapper.message)
+            kartRepository.fetch().onEach { resultWrapper ->
+                when(resultWrapper){
+                    is ResultWrapper.Error -> {
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            error = resultWrapper.message)
+                    }
+                    is ResultWrapper.Loading -> {
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = true,
+                        )
+                    }
+                    is ResultWrapper.Success -> {
+                        _uiState.value = _uiState.value.copy(
+                            karts = resultWrapper.data?:emptyList(),
+                            isLoading = false,
+                            error = null,
+                        )
+                    }
                 }
-                is ResultWrapper.Loading -> {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = true,
-                    )
-                }
-                is ResultWrapper.Success -> {
-                    _uiState.value = _uiState.value.copy(
-                        karts = resultWrapper.data?:emptyList(),
-                        isLoading = false,
-                        error = null,
-                    )
-                }
-            }
 
-        }.launchIn(viewModelScope)
-
-
+            }.launchIn(viewModelScope)
     }
 }

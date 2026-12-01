@@ -69,6 +69,7 @@ class KartRepository @Inject constructor(
             emit(ResultWrapper.Loading())
             db.collection("karts")
                 .add(kart)
+                .await()
             emit(ResultWrapper.Success(Unit))
         } catch (e: Exception) {
             emit(ResultWrapper.Error(e.localizedMessage ?: ""))

@@ -53,6 +53,7 @@ class ProductRepository @Inject constructor(
                 .document(kartId)
                 .collection("products")
                 .add(product)
+                .await()
             emit(ResultWrapper.Success(Unit))
         } catch (e: Exception) {
             emit(ResultWrapper.Error(e.localizedMessage ?: ""))
