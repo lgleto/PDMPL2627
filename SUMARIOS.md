@@ -1,6 +1,6 @@
 # Sumários — Programação de Dispositivos Móveis
 
-Ano letivo 2026/2027. Período de 15 de setembro a 10 de novembro de 2026.
+Ano letivo 2026/2027. Período de 15 de setembro a 1 de dezembro de 2026.
 
 ## Horário
 **terça-feira**: 18h-20h
@@ -103,3 +103,27 @@ Ano letivo 2026/2027. Período de 15 de setembro a 10 de novembro de 2026.
 **Título:** Subcoleções, atualização de campos e navegação
 
 **Descrição:** Rotas com `sealed class` e argumentos. Criação de documentos numa coleção e numa subcoleção. Atualização de um campo de um documento. Barra superior com regresso na pilha e término de sessão.
+
+## 24/11/2026 — terça-feira (18h-20h)
+
+**Título:** Repositório, Flow e injeção de dependências
+
+**Descrição:** O `ViewModel` deixa de aceder à fonte de dados e depende de um repositório. O repositório devolve um `Flow`, emite um `ResultWrapper` (`sealed class` com Loading, Success e Error) e corre em `Dispatchers.IO`. Tarefas do Firebase suspensas com `await()`. Ouvintes convertidos em `Flow` com `callbackFlow`. Hilt com `@HiltAndroidApp`, `@Module`, `@Provides`, `@Singleton`, `@HiltViewModel` e `@Inject`. O `ViewModel` recolhe o fluxo com `onEach` e `launchIn(viewModelScope)`.
+
+## 24/11/2026 — terça-feira (20h-22h)
+
+**Título:** Persistência local com Room
+
+**Descrição:** Entidade com `@Entity` e `@PrimaryKey`, e conversores de colunas para tipos que o SQLite não guarda. `@Dao` com `@Query`, `@Insert` e funções `suspend`. Base criada com `Room.databaseBuilder` e o DAO fornecido pelo módulo do Hilt. O repositório grava o resultado remoto na base e lê-a de volta.
+
+## 01/12/2026 — terça-feira (18h-20h)
+
+**Título:** ViewModel injetado na composição
+
+**Descrição:** A função composable obtém o `ViewModel` com `hiltViewModel`, para receber o repositório já injetado. Os ecrãs que ainda chamavam a fonte de dados passam a depender só do repositório.
+
+## 01/12/2026 — terça-feira (20h-22h)
+
+**Título:** Escrita assíncrona através do repositório
+
+**Descrição:** A escrita devolve um `Flow` de `ResultWrapper` e só emite Success depois de `await()` sobre a tarefa. O `ViewModel` recolhe esse fluxo em `viewModelScope` e atualiza o carregamento e o erro do ecrã.
