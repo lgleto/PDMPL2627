@@ -104,6 +104,18 @@ Ano letivo 2026/2027. Período de 15 de setembro a 1 de dezembro de 2026.
 
 **Descrição:** Rotas com `sealed class` e argumentos. Criação de documentos numa coleção e numa subcoleção. Atualização de um campo de um documento. Barra superior com regresso na pilha e término de sessão.
 
+## 17/11/2026 — terça-feira (18h-20h)
+
+**Título:** Firebase Auth
+
+**Descrição:** Início de sessão com email e palavra-passe. Estado do formulário no `ViewModel`, validação dos campos e estado de carregamento. Firebase Auth para iniciar e terminar a sessão, e destino inicial conforme exista um utilizador autenticado
+
+## 17/11/2026 — terça-feira (20h-22h)
+
+**Título:** Recepção de pequenos projectos.
+
+**Descrição:** Recepção de pequenos projectos.
+
 ## 24/11/2026 — terça-feira (18h-20h)
 
 **Título:** Repositório, Flow e injeção de dependências
@@ -116,14 +128,4 @@ Ano letivo 2026/2027. Período de 15 de setembro a 1 de dezembro de 2026.
 
 **Descrição:** Entidade com `@Entity` e `@PrimaryKey`, e conversores de colunas para tipos que o SQLite não guarda. `@Dao` com `@Query`, `@Insert` e funções `suspend`. Base criada com `Room.databaseBuilder` e o DAO fornecido pelo módulo do Hilt. O repositório grava o resultado remoto na base e lê-a de volta.
 
-## 01/12/2026 — terça-feira (18h-20h)
 
-**Título:** ViewModel injetado na composição
-
-**Descrição:** A função composable obtém o `ViewModel` com `hiltViewModel`, para receber o repositório já injetado. Os ecrãs que ainda chamavam a fonte de dados passam a depender só do repositório.
-
-## 01/12/2026 — terça-feira (20h-22h)
-
-**Título:** Escrita assíncrona através do repositório
-
-**Descrição:** A escrita devolve um `Flow` de `ResultWrapper` e só emite Success depois de `await()` sobre a tarefa. O `ViewModel` recolhe esse fluxo em `viewModelScope` e atualiza o carregamento e o erro do ecrã.
